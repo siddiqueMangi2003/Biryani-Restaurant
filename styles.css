@@ -13,6 +13,120 @@
   --shadow: 0 20px 55px rgba(61, 38, 21, 0.12);
 }
 
+/* AI concierge */
+.concierge-shell {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1100;
+    font-family: "Poppins", sans-serif;
+}
+
+.concierge-launcher {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-left: auto;
+    padding: .8rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #8b2f23;
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(45, 24, 15, .25);
+    font-weight: 700;
+}
+
+.concierge-panel {
+    width: min(380px, calc(100vw - 2rem));
+    margin-bottom: .75rem;
+    overflow: hidden;
+    border: 1px solid rgba(115, 66, 37, .18);
+    border-radius: 22px;
+    background: #fffaf2;
+    box-shadow: 0 22px 55px rgba(45, 24, 15, .28);
+}
+
+.concierge-panel[hidden] { display: none; }
+
+.concierge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    background: #2f1b13;
+    color: #fff;
+}
+
+.concierge-header strong,
+.concierge-header small { display: block; }
+.concierge-header small { margin-top: .15rem; color: #e8cda7; font-size: .76rem; }
+.concierge-close { border: 0; background: transparent; color: #fff; font-size: 1.7rem; line-height: 1; }
+
+.concierge-messages {
+    height: 290px;
+    overflow-y: auto;
+    padding: 1rem;
+    background: linear-gradient(180deg, #fffaf2, #f7ead8);
+}
+
+.concierge-message {
+    max-width: 86%;
+    margin: 0 0 .75rem;
+    padding: .72rem .85rem;
+    border-radius: 15px 15px 15px 4px;
+    background: #fff;
+    color: #38261e;
+    box-shadow: 0 3px 12px rgba(45, 24, 15, .08);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.concierge-message.user {
+    margin-left: auto;
+    border-radius: 15px 15px 4px 15px;
+    background: #8b2f23;
+    color: #fff;
+}
+
+.concierge-message.pending { opacity: .65; }
+.concierge-message.error { color: #8b2f23; }
+
+.concierge-suggestions { display: flex; gap: .4rem; padding: .65rem .75rem 0; overflow-x: auto; }
+.concierge-suggestions button {
+    flex: 0 0 auto;
+    border: 1px solid #cda980;
+    border-radius: 999px;
+    background: #fff;
+    color: #6d2d22;
+    padding: .38rem .62rem;
+    font-size: .75rem;
+}
+
+.concierge-form { display: flex; gap: .45rem; padding: .75rem; }
+.concierge-form input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid #d6c1a7;
+    border-radius: 12px;
+    padding: .7rem .8rem;
+    background: #fff;
+}
+.concierge-form button {
+    width: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: #d58a2c;
+    color: #2f1b13;
+}
+.concierge-note { margin: 0; padding: 0 .8rem .75rem; color: #765f51; font-size: .7rem; }
+
+@media (max-width: 520px) {
+    .concierge-shell { right: .75rem; bottom: .75rem; }
+    .concierge-launcher span { display: none; }
+    .concierge-launcher { width: 50px; height: 50px; justify-content: center; padding: 0; }
+    .concierge-messages { height: min(290px, 42vh); }
+}
+
 html { scroll-behavior: smooth; }
 
 body {

@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
         element.textContent = now.getFullYear();
     });
 
+    initialiseConcierge();
+
     var form = document.getElementById('reservation-form');
     if (!form) return;
 
@@ -80,3 +82,97 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateSummary();
 });
+
+function initialiseConcierge() {
+    var shell = document.createElement('aside');
+    shell.className = 'concierge-shell';
+    shell.innerHTML = `
+        <button class="concierge-launcher" type="button" aria-expanded="false" aria-controls="concierge-panel">
+            <i class="fa-solid fa-comments" aria-hidden="true"></i>
+            <span>Ask our concierge</span>
+        </button>
+        <section class="concierge-panel" id="concierge-panel" aria-label="Biryani House concierge" hidden>
+            <header class="concierge-header">
+                <div><strong>Biryani Concierge</strong><small>Menu and visit guidance</small></div>
+                <button class="concierge-close" type="button" aria-label="Close concierge">&times;</button>
+            </header>
+            <div class="concierge-messages" role="log" aria-live="polite">
+                <p class="concierge-message assistant">Welcome! I can recommend a biryani or help with locations and reservations.</p>
+            </div>
+            <div class="concierge-suggestions" aria-label="Suggested questions">
+                <button type="button">Which dish is mild?</button>
+                <button type="button">Where are you located?</button>
+            </div>
+            <form class="concierge-form">
+                <label class="sr-only" for="concierge-input">Message the concierge</label>
+                <input id="concierge-input" maxlength="1000" autocomplete="off" placeholder="Ask about our biryanis…" required>
+                <button type="submit" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+            </form>
+            <p class="concierge-note">For allergies, always confirm ingredients with the restaurant.</p>
+        </section>`;
+    document.body.appendChild(shell);
+
+    var launcher = shell.querySelector('.concierge-launcher');
+    var panel = shell.querySelector('.concierge-panel');
+    var close = shell.querySelector('.concierge-close');
+    var form = shell.querySelector('.concierge-form');
+    var input = shell.querySelector('#concierge-input');
+    var messagesElement = shell.querySelector('.concierge-messages');
+    var history = [];
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        launcher.setAttribute('aria-expanded', String(open));
+        launcher.querySelector('span').textContent = open ? 'Close concierge' : 'Ask our concierge';
+        if (open) input.focus();
+    }
+
+    function addMessage(content, role) {
+        var message = document.createElement('p');
+        message.className = 'concierge-message ' + role;
+        message.textContent = content;
+        messagesElement.appendChild(message);
+        messagesElement.scrollTop = messagesElement.scrollHeight;
+        return message;
+    }
+
+    async function sendMessage(content) {
+        var clean = content.trim();
+        if (!clean) return;
+        addMessage(clean, 'user');
+        history.push({ role: 'user', content: clean });
+        input.value = '';
+        input.disabled = true;
+        var pending = addMessage('Thinking…', 'assistant pending');
+
+        try {
+            var response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: history.slice(-10) })
+            });
+            var payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || 'Unable to reach the concierge.');
+            pending.textContent = payload.reply;
+            pending.classList.remove('pending');
+            history.push({ role: 'assistant', content: payload.reply });
+        } catch (error) {
+            pending.textContent = error.message || 'The concierge is temporarily unavailable.';
+            pending.classList.remove('pending');
+            pending.classList.add('error');
+        } finally {
+            input.disabled = false;
+            input.focus();
+        }
+    }
+
+    launcher.addEventListener('click', function () { setOpen(panel.hidden); });
+    close.addEventListener('click', function () { setOpen(false); });
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        sendMessage(input.value);
+    });
+    shell.querySelectorAll('.concierge-suggestions button').forEach(function (button) {
+        button.addEventListener('click', function () { sendMessage(button.textContent); });
+    });
+}

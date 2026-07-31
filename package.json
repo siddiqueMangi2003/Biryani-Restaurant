@@ -1,0 +1,17 @@
+{
+  "name": "biryani-house-ai-concierge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check scripts.js && node --check lib/restaurant-tools.js"
+  },
+  "dependencies": {
+    "@openai/agents": "^0.3.7",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "zod": "^3.25.76"
+  }
+}
