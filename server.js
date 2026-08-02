@@ -8,6 +8,11 @@ const app = express();
 const port = Number(process.env.PORT || 8765);
 const windowMs = 10 * 60 * 1000;
 const requestLog = new Map();
+const allowedOrigins = new Set([
+  'http://localhost:8765',
+  'http://127.0.0.1:8765',
+  process.env.FRONTEND_ORIGIN || 'https://siddiquemangi2003.github.io'
+]);
 
 const menuTool = tool({
   name: 'get_menu',
@@ -42,8 +47,23 @@ Keep answers under 90 words.`,
 });
 
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && allowedOrigins.has(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(origin && allowedOrigins.has(origin) ? 204 : 403);
+  next();
+});
 app.use(express.json({ limit: '16kb' }));
 app.use(express.static('.'));
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', aiConfigured: Boolean(process.env.OPENAI_API_KEY) });
+});
 
 app.post('/api/chat', async (req, res) => {
   const now = Date.now();
@@ -76,7 +96,11 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`Biryani House is running at http://localhost:${port}`);
-  if (!process.env.OPENAI_API_KEY) console.log('Concierge is using local demo mode.');
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Biryani House is running at http://localhost:${port}`);
+    if (!process.env.OPENAI_API_KEY) console.log('Concierge is using local demo mode.');
+  });
+}
+
+export default app;
