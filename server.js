@@ -47,6 +47,7 @@ Keep answers under 90 words.`,
 });
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use((req, res, next) => {
   const origin = req.get('origin');
   if (origin && allowedOrigins.has(origin)) {
@@ -94,6 +95,18 @@ app.post('/api/chat', async (req, res) => {
     console.error('Concierge request failed:', error?.message || error);
     return res.status(502).json({ error: 'The concierge is temporarily unavailable.' });
   }
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found.' });
+});
+
+app.use((error, _req, res, _next) => {
+  console.error('API request failed:', error?.message || error);
+  const status = error?.type === 'entity.parse.failed' ? 400 : 500;
+  res.status(status).json({
+    error: status === 400 ? 'The request body is not valid JSON.' : 'The service encountered an unexpected error.'
+  });
 });
 
 if (!process.env.VERCEL) {
