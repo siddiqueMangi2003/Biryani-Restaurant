@@ -146,18 +146,27 @@ function initialiseConcierge() {
         var pending = addMessage('Thinking…', 'assistant pending');
 
         try {
-            var response = await fetch('/api/chat', {
+            var apiBase = window.BIRYANI_API_BASE_URL || '';
+            var response = await fetch(apiBase + '/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ messages: history.slice(-10) })
             });
-            var payload = await response.json();
+            var responseText = await response.text();
+            var payload;
+            try {
+                payload = JSON.parse(responseText);
+            } catch (_parseError) {
+                throw new Error('The concierge service is not connected yet. Please try again later.');
+            }
             if (!response.ok) throw new Error(payload.error || 'Unable to reach the concierge.');
             pending.textContent = payload.reply;
             pending.classList.remove('pending');
             history.push({ role: 'assistant', content: payload.reply });
         } catch (error) {
-            pending.textContent = error.message || 'The concierge is temporarily unavailable.';
+            pending.textContent = error.message === 'Failed to fetch'
+                ? 'The concierge service is currently unavailable. Please try again later.'
+                : (error.message || 'The concierge is temporarily unavailable.');
             pending.classList.remove('pending');
             pending.classList.add('error');
         } finally {

@@ -27,3 +27,12 @@ Without an API key, development mode returns deterministic demo responses so the
 ## Deployment
 
 Deploy this as a Node.js web service, set `OPENAI_API_KEY` as a secret environment variable, and optionally set `OPENAI_MODEL`. Static-only hosting such as GitHub Pages cannot securely run the AI endpoint because it has no private server environment.
+
+### Vercel backend with GitHub Pages
+
+1. Import this repository into Vercel or run `vercel --prod` from the repository directory.
+2. Add `OPENAI_API_KEY` as a sensitive Production environment variable.
+3. Set `FRONTEND_ORIGIN` to `https://siddiquemangi2003.github.io`.
+4. Set `window.BIRYANI_API_BASE_URL` in the frontend to the Vercel deployment origin, without a trailing slash.
+
+Vercel detects the exported Express app in `server.js`. `/api/health` can be used to verify the deployment without sending an AI request.
