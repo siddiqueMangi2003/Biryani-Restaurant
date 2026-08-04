@@ -200,9 +200,65 @@ h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(105deg, rgba(25, 15, 8, 0.78), rgba(25, 15, 8, 0.25)),
-    url('./images/Background.jpg') center/cover no-repeat;
+  background: linear-gradient(90deg, rgba(25, 15, 8, 0.92) 0%, rgba(25, 15, 8, 0.55) 45%, rgba(25, 15, 8, 0.08) 80%),
+    url('./images/biryani-hero-v2.png') center/cover no-repeat;
   border-radius: 0;
+}
+
+.dining-experience {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 5rem auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+  align-items: center;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #2b1b14;
+  color: #fffaf1;
+  box-shadow: var(--shadow);
+}
+
+.dining-photo-wrap { position: relative; min-height: 520px; }
+.dining-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 65%, #2b1b14 100%);
+  pointer-events: none;
+}
+.dining-photo-wrap img { width: 100%; height: 100%; min-height: 520px; object-fit: cover; }
+.photo-badge {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1;
+  padding: .65rem .9rem;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  background: rgba(35, 24, 18, .78);
+  backdrop-filter: blur(10px);
+  font-size: .82rem;
+}
+.photo-badge i { margin-right: .35rem; color: #f0ad45; }
+.dining-copy { padding: 3.25rem; }
+.dining-copy .eyebrow { color: #f0ad45; }
+.dining-copy h2 { margin: .6rem 0 1rem; color: #fff; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; }
+.dining-copy p { color: #dccfc5; line-height: 1.75; }
+.experience-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 1.8rem 0; }
+.experience-points div { padding-top: .9rem; border-top: 1px solid rgba(255,255,255,.18); }
+.experience-points strong { display: block; color: #f0ad45; font-family: "Playfair Display", serif; font-size: 1.8rem; }
+.experience-points span { display: block; color: #cdbdb2; font-size: .72rem; line-height: 1.35; }
+
+@media (max-width: 850px) {
+  .dining-experience { grid-template-columns: 1fr; }
+  .dining-photo-wrap, .dining-photo-wrap img { min-height: 360px; }
+  .dining-photo-wrap::after { background: linear-gradient(180deg, transparent 70%, #2b1b14 100%); }
+  .dining-copy { padding: 2rem; }
+}
+
+@media (max-width: 460px) {
+  .experience-points { grid-template-columns: 1fr; }
+  .dining-photo-wrap, .dining-photo-wrap img { min-height: 290px; }
 }
 
 .hero-panel {
